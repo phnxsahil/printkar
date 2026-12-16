@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrintKar — phone se seedha print</title>
+<meta name="theme-color" content="#14110F">
+<link rel="manifest" href="/printkar/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/printkar/icons/icon-192.png">
+<style>
+:root{
+  --ink:#14110F; --ink-2:#241F1A; --paper:#FFFCF3; --cream:#FFF3D6;
+  --orange:#FF5C00; --orange-dark:#D94A00; --amber:#FFC53D; --green:#0B7A53;
+  --muted:#6E655A; --line:rgba(20,17,15,.14);
+  --shadow:0 2px 0 rgba(20,17,15,.18), 0 10px 24px rgba(20,17,15,.10);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  font-size:18px; line-height:1.45; letter-spacing:-.01em;
+  padding:0 18px calc(24px + env(safe-area-inset-bottom));
+  min-height:100vh;
+  background-image:radial-gradient(circle at 88% -8%, rgba(255,92,0,.13), transparent 42%),
+                   radial-gradient(circle at -10% 8%, rgba(255,197,61,.18), transparent 38%);
+  background-repeat:no-repeat;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.03em}
+.brand svg{width:34px;height:34px;flex:none}
+.chip{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);padding:7px 12px;border-radius:999px}
+h1{font-size:clamp(33px,9.2vw,46px);line-height:1.04;letter-spacing:-.035em;font-weight:850;
+  margin:18px 0 10px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--orange)}
+.sub{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:30ch;line-height:1.4}
+.action{
+  display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  border:none;border-radius:var(--r);cursor:pointer;font-family:inherit;
+  padding:22px 20px;margin:0 0 14px;transition:transform .12s ease, box-shadow .12s ease;
+}
+.action:active{transform:translateY(2px)}
+.action__icon{width:46px;height:46px;flex:none;display:grid;place-items:center}
+.action__icon svg{width:34px;height:34px}
+.action__text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.action__text strong{font-size:24px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.action__text small{font-size:15.5px;font-weight:600;opacity:.72;line-height:1.25}
+.action__arrow{font-size:26px;font-weight:800;flex:none;opacity:.55}
+.action--primary{background:linear-gradient(160deg,#FF7A1F 0%,var(--orange) 52%,var(--orange-dark) 100%);
+  color:#fff;box-shadow:0 3px 0 #A83800, 0 14px 30px rgba(255,92,0,.30);padding:28px 22px}
+.action--primary .action__text strong{font-size:29px}
+.action--primary .action__text small{opacity:.9}
+.action--dark{background:var(--ink);color:var(--paper);box-shadow:0 3px 0 #000, 0 10px 24px rgba(20,17,15,.16)}
+.action--ghost{background:transparent;color:var(--ink);border:2px dashed rgba(20,17,15,.28);
+  justify-content:center;padding:16px;font-weight:700;font-size:17px;margin-bottom:18px}
+.help-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  background:var(--cream);border:2px solid var(--ink);border-radius:16px;
+  padding:16px 18px;font-family:inherit;font-size:17.5px;font-weight:750;color:var(--ink);
+  cursor:pointer;box-shadow:var(--shadow);margin:4px 0 22px}
+.printers{display:flex;gap:10px;flex-wrap:wrap}
+.printer-chip{font-size:14.5px;font-weight:650;color:var(--ink);
+  background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px}
+.printer-chip b{font-weight:800}
+.privacy{margin:24px 0 0;font-size:14.5px;color:var(--muted);line-height:1.45;
+  border-top:1.5px solid var(--line);padding-top:16px}
+.privacy b{color:var(--ink)}
+
+/* preview */
+#preview[hidden],#sheet[hidden],#home[hidden]{display:none}
+.back{background:none;border:none;font-family:inherit;font-size:17px;font-weight:750;
+  color:var(--muted);padding:16px 0 4px;cursor:pointer}
+h2{font-size:clamp(26px,7vw,34px);letter-spacing:-.03em;margin:6px 0 8px;font-weight:850;line-height:1.1}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:6px 0 20px}
+.thumb{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#EFE7D6;border:1.5px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;bottom:6px;left:6px;background:rgba(20,17,15,.82);color:#fff;
+  font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px}
+.doc-card{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);
+  border-radius:16px;padding:16px;margin:0 0 18px;box-shadow:var(--shadow)}
+.doc-card .ext{flex:none;width:54px;height:54px;border-radius:13px;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font-weight:850;font-size:14px;letter-spacing:.04em}
+.doc-card div{min-width:0}
+.doc-card .fname{font-weight:750;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-card .fsize{font-size:14px;color:var(--muted);font-weight:600;margin-top:2px}
+.steps{list-style:none;padding:0;margin:0 0 18px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 0 44px;margin:0 0 14px;
+  font-size:17px;line-height:1.4;font-weight:600;color:var(--ink-2)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;
+  border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;
+  font-weight:850;font-size:16px}
+.actions-stack{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, var(--paper) 62%, rgba(255,252,243,0))}
+.action--huge{padding:26px 22px;justify-content:center;margin-bottom:0}
+.action--huge .action__text strong{font-size:30px;letter-spacing:-.02em}
+
+/* help sheet */
+#sheet{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgba(20,17,15,.45)}
+.panel{position:relative;background:var(--paper);border-radius:26px 26px 0 0;
+  max-height:88vh;overflow:auto;padding:10px 20px calc(26px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 40px rgba(20,17,15,.28)}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:8px auto 14px}
+.panel h3{font-size:21px;font-weight:850;letter-spacing:-.025em;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.panel h3:first-of-type{margin-top:4px}
+.tag{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+  background:var(--cream);border:1.5px solid var(--ink);border-radius:8px;padding:3px 8px}
+.tag--wifi{background:#E4F3EC;border-color:var(--green)}
+.note{font-size:16px;line-height:1.5;color:var(--ink-2);background:#fff;border-left:4px solid var(--amber);
+  border-radius:0 12px 12px 0;padding:12px 14px;margin:0 0 6px;font-weight:550}
+.close-x{position:sticky;top:0;float:right;background:var(--ink);color:var(--paper);border:none;
+  border-radius:50%;width:38px;height:38px;font-size:20px;font-weight:800;cursor:pointer;z-index:2}
+
+#printArea{display:none}
+@media print{
+  @page{margin:8mm}
+  body{background:#fff !important;padding:0 !important;margin:0 !important}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea img{display:block;width:100%;max-height:96vh;object-fit:contain;
+    margin:0 auto;break-after:page;page-break-after:always}
+  #printArea img:last-child{break-after:auto;page-break-after:auto}
+}
+@media (min-width:520px){
+  body{max-width:520px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#FF5C00"/>
+      <rect x="13" y="9" width="22" height="12" rx="2" fill="#FFFCF3"/>
+      <rect x="9" y="19" width="30" height="15" rx="3" fill="#14110F"/>
+      <rect x="14" y="28" width="20" height="11" rx="2" fill="#FFFCF3"/>
+      <circle cx="33" cy="23" r="2.2" fill="#FFC53D"/>
+    </svg>
+    PrintKar
+  </div>
+  <span class="chip">No ads</span>
+</div>
+
+<main id="home">
+  <h1>Print karo, seedha phone se.</h1>
+  <p class="sub">Photo ya document chuno. Ek button dabao. Bas.</p>
+
+  <button class="action action--primary" id="pickPhoto" type="button">
+    <span class="action__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3 3L15 12l5 5"/>
+      </svg>
+    </span>
+    <span class="action__text"><strong>Photo print karo</strong><small>Gallery se — ek ya zyada</small></span>
+    <span class="action__arrow" aria-hidden="true">›</span>
+  </button>
+
+  <button class="action action--dark" id="pickDoc" type="button">
+    <span class="action__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>
+      </svg>
+    </span>
+    <span class="action__text"><strong>Document print karo</strong><small>PDF, Word, Excel — kuch bhi</small></span>
+    <span class="action__arrow" aria-hidden="true">›</span>
+  </button>
+
+  <button class="help-btn" id="helpBtn" type="button">
+    <span>Printer nahi mil raha? Yahan dekho</span><span aria-hidden="true">›</span>
+  </button>
+
+  <div class="printers">
+    <span class="printer-chip"><b>Epson L360</b> · USB cable</span>
+    <span class="printer-chip"><b>HP LaserJet</b> · WiFi</span>
+  </div>
+
+  <p class="privacy"><b>Kuch bhi upload nahi hota.</b> Photo aur file phone me hi rehti hai. Internet band ho to bhi chalega.</p>
+</main>
+
+<section id="preview" hidden>
+  <button class="back" id="backBtn" type="button">‹ Wapas</button>
+  <h2 id="pvTitle">Photo ready</h2>
+  <p class="sub" id="pvSub">Orange button dabao, phir printer chuno.</p>
+  <div id="pvThumbs" class="thumbs"></div>
+  <div id="pvDoc"></div>
+  <button class="action action--ghost" id="addMore" type="button">+ Aur photo jodo</button>
+  <div class="actions-stack">
+    <button class="action action--primary action--huge" id="doPrint" type="button">
+      <span class="action__text"><strong id="doPrintLabel">PRINT KARO</strong></span>
+    </button>
+  </div>
+</section>
+
+<div id="sheet" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Printer help">
+    <button class="close-x" type="button" data-close aria-label="Band karo">×</button>
+    <div class="grab"></div>
+
+    <h3><span class="tag tag--wifi">WiFi</span> HP LaserJet</h3>
+    <ol class="steps">
+      <li>Printer aur phone dono ek hi WiFi par hone chahiye.</li>
+      <li>Play Store se <b>HP Print Service Plugin</b> install karo. Free hai, HP ka apna.</li>
+      <li>Wapas aakar Print dabao, list me apna HP printer chuno.</li>
+      <li>Paper size (A4 ya 4x6 photo) wahin upar badal sakte ho.</li>
+    </ol>
+
+    <h3><span class="tag">Cable</span> Epson L360</h3>
+    <p class="note">L360 me WiFi nahi hai, aur Epson ke Android apps sirf network wale printer chalate hain. Isliye phone se cable lagakar L360 par print karna official taur par nahi chalta. Sabse aasan raasta: ise laptop ya computer se print karo. Phone se hi karna hai to ek sasta USB-to-WiFi print server lagana padega.</p>
+
+    <h3>Printer list khali hai?</h3>
+    <ol class="steps">
+      <li>Phone restart karo, phir dobara try karo.</li>
+      <li>Cable wale printer me cable nikaal ke theek se dobara lagao.</li>
+      <li>Settings → Connected devices → Connection preferences → Printing me <b>Default Print Service</b> on hona chahiye.</li>
+    </ol>
+    <p class="privacy" style="border:none;padding-top:0;margin-top:0">Phir bhi na ho to printer ka button dabao — jo light blink kare, wahi problem hai.</p>
+  </div>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
+<input type="file" id="docInput" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" hidden>
+
+<script>
+(function(){
+  var photos = [], doc = null;
+  var home = document.getElementById('home');
+  var preview = document.getElementById('preview');
+  var pvTitle = document.getElementById('pvTitle');
+  var pvSub = document.getElementById('pvSub');
+  var pvThumbs = document.getElementById('pvThumbs');
+  var pvDoc = document.getElementById('pvDoc');
+  var addMore = document.getElementById('addMore');
+  var doPrint = document.getElementById('doPrint');
+  var doPrintLabel = document.getElementById('doPrintLabel');
+  var photoInput = document.getElementById('photoInput');
+  var docInput = document.getElementById('docInput');
+  var sheet = document.getElementById('sheet');
+
+  function fmt(n){
+    if(!n && n !== 0) return '';
+    if(n < 1024) return n + ' B';
+    if(n < 1048576) return Math.round(n/1024) + ' KB';
+    return (n/1048576).toFixed(1) + ' MB';
+  }
+  function ext(name){
+    var m = /\.([a-z0-9]+)$/i.exec(name || '');
+    return m ? m[1].toUpperCase().slice(0,4) : 'FILE';
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function showPreview(){
+    home.hidden = true;
+    preview.hidden = false;
+    window.scrollTo(0,0);
+    pvThumbs.innerHTML = '';
+    pvDoc.innerHTML = '';
+    if(doc){
+      pvTitle.textContent = 'File ready hai';
+      pvSub.textContent = 'File kholo, phir upar ke 3 dots se Print dabao.';
+      addMore.hidden = true;
+      var card = document.createElement('div');
+      card.className = 'doc-card';
+      card.innerHTML = '<span class="ext">' + esc(ext(doc.name)) + '</span>' +
+        '<div><div class="fname">' + esc(doc.name) + '</div><div class="fsize">' +
+        esc(fmt(doc.size)) + '</div></div>';
+      pvDoc.appendChild(card);
+      var ol = document.createElement('ol');
+      ol.className = 'steps';
+      ol.innerHTML = '<li>Neeche wala button dabao, file khul jayegi.</li>' +
+        '<li>Upar ke 3 dots (⋮) dabao.</li>' +
+        '<li><b>Print</b> dabao.</li>' +
+        '<li>Printer chuno. Ho gaya.</li>';
+      pvDoc.appendChild(ol);
+      doPrintLabel.textContent = 'FILE KHOLO';
+    } else {
+      pvTitle.textContent = photos.length + (photos.length === 1 ? ' photo ready' : ' photo ready');
+      pvSub.textContent = 'Orange button dabao, phir printer chuno.';
+      addMore.hidden = false;
+      photos.forEach(function(p, i){
+        var t = document.createElement('div');
+        t.className = 'thumb';
+        var img = document.createElement('img');
+        img.src = p.url;
+        img.alt = 'Photo ' + (i+1);
+        var badge = document.createElement('span');
+        badge.textContent = i + 1;
+        t.appendChild(img);
+        t.appendChild(badge);
+        pvThumbs.appendChild(t);
+      });
+      doPrintLabel.textContent = 'PRINT KARO';
+    }
+  }
+
+  function showHome(){
+    preview.hidden = true;
+    home.hidden = false;
+    window.scrollTo(0,0);
+  }
+
+  document.getElementById('pickPhoto').addEventListener('click', function(){ photoInput.click(); });
+  document.getElementById('pickDoc').addEventListener('click', function(){ docInput.click(); });
+
+  photoInput.addEventListener('change', function(){
+    var files = Array.prototype.slice.call(photoInput.files || []);
+    if(!files.length) return;
+    doc = null;
+    files.forEach(function(f){
+      photos.push({ file: f, url: URL.createObjectURL(f), name: f.name, size: f.size });
+    });
+    photoInput.value = '';
+    showPreview();
+  });
+
+  docInput.addEventListener('change', function(){
+    var f = (docInput.files || [])[0];
+    if(!f) return;
+    photos.forEach(function(p){ URL.revokeObjectURL(p.url); });
+    photos = [];
+    doc = { file: f, url: URL.createObjectURL(f), name: f.name, size: f.size };
+    docInput.value = '';
+    showPreview();
+  });
+
+  addMore.addEventListener('click', function(){ photoInput.click(); });
+  document.getElementById('backBtn').addEventListener('click', showHome);
+
+  doPrint.addEventListener('click', function(){
+    if(doc){
+      window.open(doc.url, '_blank');
+      return;
+    }
+    if(!photos.length) return;
+    var area = document.getElementById('printArea');
+    area.innerHTML = '';
+    photos.forEach(function(p){
+      var img = document.createElement('img');
+      img.src = p.url;
+      img.alt = p.name || '';
+      area.appendChild(img);
+    });
+    setTimeout(function(){ window.print(); }, 60);
+  });
+
+  function openSheet(){ sheet.hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeSheet(){ sheet.hidden = true; document.body.style.overflow = ''; }
+  document.getElementById('helpBtn').addEventListener('click', openSheet);
+  sheet.addEventListener('click', function(e){
+    if(e.target && e.target.hasAttribute && e.target.hasAttribute('data-close')) closeSheet();
+  });
+
+  /* Shared-in files from the phone's share sheet (only when installed). */
+  if(location.search.indexOf('shared=1') > -1 && 'caches' in window){
+    caches.keys().then(function(keys){
+      return Promise.all(keys.filter(function(k){ return k.indexOf('shared-') === 0; })
+        .map(function(k){ return caches.open(k).then(function(c){ return c.match('/shared-file'); }); }));
+    }).then(function(resps){
+      var got = resps.filter(Boolean);
+      if(!got.length) return;
+      Promise.all(got.map(function(r){ return r.blob().then(function(b){
+        return { blob: b, type: r.headers.get('x-name') || '', name: r.headers.get('x-filename') || 'shared' };
+      }); })).then(function(items){
+        var imgs = items.filter(function(i){ return /^image\//.test(i.blob.type); });
+        var docs = items.filter(function(i){ return !/^image\//.test(i.blob.type); });
+        if(imgs.length){
+          doc = null; photos = [];
+          imgs.forEach(function(i){ photos.push({ file: i.blob, url: URL.createObjectURL(i.blob), name: i.name, size: i.blob.size }); });
+          showPreview();
+        } else if(docs.length){
+          photos = []; doc = { file: docs[0].blob, url: URL.createObjectURL(docs[0].blob), name: docs[0].name, size: docs[0].blob.size };
+          showPreview();
+        }
+        caches.keys().then(function(ks){
+          ks.filter(function(k){ return k.indexOf('shared-') === 0; }).forEach(function(k){ caches.delete(k); });
+        });
+      });
+    }).catch(function(){});
+  }
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('/printkar/sw.js', { scope: '/printkar/' }).catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

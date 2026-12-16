@@ -1,0 +1,26 @@
+{
+  "name": "PrintKar",
+  "short_name": "PrintKar",
+  "description": "Photo aur document phone se seedha print karo. No ads.",
+  "start_url": "/printkar/",
+  "scope": "/printkar/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFCF3",
+  "theme_color": "#14110F",
+  "icons": [
+    { "src": "/printkar/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/printkar/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/printkar/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "/printkar/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        { "name": "file", "accept": ["image/*", "application/pdf"] }
+      ]
+    }
+  }
+}
